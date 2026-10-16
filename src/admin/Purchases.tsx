@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { PackageCheck, Plus, Trash2 } from 'lucide-react'
+import { ImagePlus, PackageCheck, Plus, Trash2, X } from 'lucide-react'
 import {
-  adminCancelPurchase, adminDeleteSupplier, adminListPurchases, adminListSuppliers, adminReceivePurchase, adminSavePurchase, adminSaveSupplier, newPurchase,
+  adminCancelPurchase, adminDeleteSupplier, adminListPurchases, adminListSuppliers, adminReceivePurchase, adminSaveProduct, adminSavePurchase, adminSaveSupplier, adminUploadImage, newPurchase,
 } from '@/lib/api'
 import { money } from '@/lib/format'
 import { Spinner } from '@/components/ui'
@@ -75,7 +75,7 @@ export default function Purchases() {
         </Table>
       )}
 
-      {editing && <PurchaseEditor key={editing.id} initial={editing} suppliers={suppliers} cat={cat} exists={purchases.some((x) => x.id === editing.id)} onClose={() => setEditing(null)} onDone={async () => { await reload(); await load(); setEditing(null) }} />}
+      {editing && <PurchaseEditor key={editing.id} initial={editing} suppliers={suppliers} cat={cat} onCatalogChange={load} exists={purchases.some((x) => x.id === editing.id)} onClose={() => setEditing(null)} onDone={async () => { await reload(); await load(); setEditing(null) }} />}
       {supEditing && (
         <SupplierEditor
           s={supEditing}
@@ -109,13 +109,35 @@ function SupplierEditor({ s, onClose, onDone }: { s: Supplier; onClose: () => vo
   )
 }
 
-function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone }: { initial: Purchase; suppliers: Supplier[]; cat: Catalog; exists: boolean; onClose: () => void; onDone: () => Promise<void> }) {
+function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone, onCatalogChange }: { initial: Purchase; suppliers: Supplier[]; cat: Catalog; exists: boolean; onClose: () => void; onDone: () => Promise<void>; onCatalogChange: () => Promise<void> }) {
   const [p, setP] = useState<Purchase>(initial)
   const [pick, setPick] = useState({ productId: '', variantId: '', qty: '1', cost: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const editable = p.status === 'borrador'
   const product = cat.products.find((x) => x.id === pick.productId)
+  const [uploading, setUploading] = useState(false)
+
+  /** Las fotos se guardan directo en el producto: son las mismas que ve el cliente en la tienda. */
+  const savePhotos = async (images: string[]) => {
+    if (!product) return
+    const { variants: _v, ...row } = product
+    void _v
+    await adminSaveProduct({ ...row, images })
+    await onCatalogChange()
+  }
+  const uploadPhotos = async (files: FileList | null) => {
+    if (!product || !files?.length) return
+    setUploading(true)
+    setError('')
+    try {
+      const urls = await Promise.all([...files].map(adminUploadImage))
+      await savePhotos([...product.images, ...urls])
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudieron subir las fotos')
+    }
+    setUploading(false)
+  }
   const total = p.items.reduce((s, i) => s + i.qty * i.unit_cost, 0)
   
   const productOptions = useMemo(() => [...cat.products].sort((a, b) => a.name.localeCompare(b.name)), [cat])
@@ -201,6 +223,24 @@ function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone }: { 
             <GhostBtn onClick={addLine}><Plus size={16} /> Agregar</GhostBtn>
             <GhostBtn onClick={addAllSizes} disabled={!product}>Agregar todas las tallas de ese color</GhostBtn>
           </div>
+          {product && (
+            <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
+              <span className="text-[12px] font-bold text-muted">FOTOS DE {product.name.toUpperCase()} · se ven en la tienda</span>
+              <div className="flex flex-wrap gap-2">
+                {product.images.map((src, i) => (
+                  <div key={src} className="relative h-20 w-20 overflow-hidden rounded-lg border border-line">
+                    <img src={src} alt={`Foto ${i + 1} de ${product.name}`} className="h-full w-full object-cover" />
+                    {i === 0 && <span className="absolute bottom-0 left-0 right-0 bg-black/70 text-center text-[10px] font-bold">PRINCIPAL</span>}
+                    <button aria-label="Quitar foto" onClick={() => void savePhotos(product.images.filter((x) => x !== src))} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70"><X size={12} /></button>
+                  </div>
+                ))}
+                <label className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-2 text-[11px] text-muted hover:border-silver ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
+                  <ImagePlus size={18} /> {uploading ? 'Subiendo…' : 'Subir fotos'}
+                  <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void uploadPhotos(e.target.files); e.target.value = '' }} />
+                </label>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
