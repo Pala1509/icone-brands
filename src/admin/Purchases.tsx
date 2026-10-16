@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { PackageCheck, Plus, Trash2 } from 'lucide-react'
 import {
   adminCancelPurchase, adminDeleteSupplier, adminListPurchases, adminListSuppliers, adminReceivePurchase, adminSavePurchase, adminSaveSupplier, newPurchase,
@@ -20,6 +21,10 @@ export default function Purchases() {
   const [editing, setEditing] = useState<Purchase | null>(null)
   const [supEditing, setSupEditing] = useState<Supplier | null>(null)
   const [tab, setTab] = useState<'compras' | 'proveedores'>('compras')
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (params.get('nueva') === '1') { setEditing(newPurchase()); setParams({}, { replace: true }) }
+  }, [params, setParams])
 
   const reload = async () => {
     const [p, s] = await Promise.all([adminListPurchases(), adminListSuppliers()])

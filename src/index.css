@@ -65,3 +65,20 @@
   width: 100%;
   height: 34px;
 }
+
+/* scroll delgado para paneles */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a30 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #2a2a30;
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}

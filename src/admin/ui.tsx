@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 
 export const aInput =
   'h-11 w-full rounded-lg border border-[#34343a] bg-[#121214] px-3 text-[14px] text-silver placeholder:text-[#8a8a92] focus:border-silver focus:outline-none'
@@ -96,3 +96,26 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+/** Barra de filtros en una sola fila: buscador a la izquierda, filtros y acciones a la derecha. */
+export function Toolbar({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>
+}
+
+export function SearchInput({ value, onChange, placeholder = 'Buscar', label }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
+  return (
+    <label className="relative flex min-w-[220px] flex-1 items-center">
+      <span className="sr-only">{label ?? placeholder}</span>
+      <Search size={16} aria-hidden className="pointer-events-none absolute left-3 text-[#8a8a92]" />
+      <input type="search" className={`${aInput} pl-9`} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  )
+}
+
+export function FilterSelect({ value, onChange, label, children }: { value: string; onChange: (v: string) => void; label: string; children: ReactNode }) {
+  return (
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`${aInput} sm:w-[210px] sm:shrink-0`}>
+      {children}
+    </select>
+  )
+}

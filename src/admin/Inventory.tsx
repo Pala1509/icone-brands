@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Check, PackagePlus, Plus } from 'lucide-react'
 import { adminAdjustStock, adminListMovements } from '@/lib/api'
 import { Spinner } from '@/components/ui'
 import type { InventoryMovement } from '@/lib/types'
 import { useAdminCatalog, variantLabel } from './adminStore'
-import { ErrorNote, PageHead, Table, aInput } from './ui'
+import { ErrorNote, FilterSelect, PageHead, SearchInput, Table, Toolbar } from './ui'
 
 const REASON: Record<InventoryMovement['reason'], string> = { venta: 'Venta', devolucion: 'Devolución', compra: 'Compra', ajuste: 'Ajuste' }
 
@@ -61,23 +61,25 @@ export default function Inventory() {
       <PageHead title="Inventario" count={tab === 'stock' ? `${rows.length} tallas · ${total} und` : undefined}>
         <button className={tabCls(tab === 'stock')} onClick={() => setParam('tab', '')}>Stock</button>
         <button className={tabCls(tab === 'movimientos')} onClick={() => setParam('tab', 'movimientos')}>Movimientos</button>
+        <Link to="/admin/compras?nueva=1" className="flex h-10 items-center gap-2 rounded-lg border border-line-2 px-4 text-[13px] font-bold hover:border-silver"><PackagePlus size={16} /> Entrada de mercancía</Link>
+        <Link to="/admin/productos?nuevo=1" className="flex h-10 items-center gap-2 rounded-lg bg-chrome px-4 text-[13px] font-extrabold"><Plus size={16} /> Nuevo producto</Link>
       </PageHead>
       <ErrorNote>{error}</ErrorNote>
 
       {tab === 'stock' ? (
         <>
-          <div className="flex flex-wrap gap-2">
-            <input className={`${aInput} w-[220px]`} placeholder="Buscar producto" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar producto" />
-            <select className={`${aInput} w-auto`} value={catId} onChange={(e) => setCatId(e.target.value)} aria-label="Categoría">
+          <Toolbar>
+            <SearchInput value={q} onChange={setQ} placeholder="Buscar producto" />
+            <FilterSelect label="Categoría" value={catId} onChange={setCatId}>
               <option value="">Todas las categorías</option>
               {cat.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-            <select className={`${aInput} w-auto`} value={filtro} onChange={(e) => setParam('filtro', e.target.value)} aria-label="Estado de stock">
+            </FilterSelect>
+            <FilterSelect label="Estado de stock" value={filtro} onChange={(v) => setParam('filtro', v)}>
               <option value="">Todo el stock</option>
               <option value="bajo">Por agotarse (≤ 2)</option>
               <option value="agotado">Agotado</option>
-            </select>
-          </div>
+            </FilterSelect>
+          </Toolbar>
           <p className="m-0 text-[13px] text-muted">Escribe la cantidad real y presiona Enter: queda registrado como ajuste. Para mercancía nueva usa <strong className="text-silver">Compras</strong>.</p>
           <Table head={['Producto', 'Color', 'Talla', 'SKU', 'Stock']} minW={680}>
             {rows.map(({ p, v }) => {

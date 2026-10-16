@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react'
 import { adminSaveProduct, adminSaveVariants, adminUploadImage, type Catalog } from '@/lib/api'
 import { useAdminCatalog } from './adminStore'
+import { FilterSelect, PageHead, PrimaryBtn, SearchInput, Toolbar } from './ui'
 import { money } from '@/lib/format'
 import { Spinner, inputCls } from '@/components/ui'
 import { ProductImage } from '@/components/ProductArt'
@@ -11,41 +13,56 @@ const SIZES = { shoe: ['37', '38', '39', '40', '41', '42', '43', '44'], apparel:
 const TAGS: ProductTag[] = ['nuevo', 'top', 'ultimos', 'oferta']
 const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
+const blankProduct = (cat: Catalog): Product => ({
+  id: crypto.randomUUID(), slug: '', name: '', description: '', material: null, category_id: cat.categories[0]?.id ?? '', subcategory_id: null,
+  gender: 'unisex', price: 0, compare_at_price: null, tags: [], best_rank: null, is_drop: false, drop_headline: null, images: [], active: true,
+  cost: null, created_at: new Date().toISOString(), variants: [],
+})
+
 export default function Products() {
   const { data: cat, load } = useAdminCatalog()
   const [editing, setEditing] = useState<Product | null>(null)
   const [q, setQ] = useState('')
   const [filterCat, setFilterCat] = useState('')
+  const [visibility, setVisibility] = useState('')
+  const [params, setParams] = useSearchParams()
 
   const reload = load
   useEffect(() => { if (!cat) void load() }, [cat, load])
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return (cat?.products ?? []).filter((p) => (!filterCat || p.category_id === filterCat) && (!needle || p.name.toLowerCase().includes(needle)))
-  }, [cat, q, filterCat])
+    return (cat?.products ?? []).filter((p) => (!filterCat || p.category_id === filterCat) && (!visibility || (visibility === 'visible') === p.active) && (!needle || p.name.toLowerCase().includes(needle)))
+  }, [cat, q, filterCat, visibility])
+
+  // viene del botón "Nuevo producto" de Inventario
+  useEffect(() => {
+    if (cat && params.get('nuevo') === '1') {
+      setEditing(blankProduct(cat))
+      setParams({}, { replace: true })
+    }
+  }, [cat, params, setParams])
 
   if (!cat) return <Spinner label="Cargando productos…" />
-
-  const blank = (): Product => ({
-    id: crypto.randomUUID(), slug: '', name: '', description: '', material: null, category_id: cat.categories[0].id, subcategory_id: null,
-    gender: 'unisex', price: 0, compare_at_price: null, tags: [], best_rank: null, is_drop: false, drop_headline: null, images: [], active: true,
-    created_at: new Date().toISOString(), variants: [],
-  })
+  const blank = () => blankProduct(cat)
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 font-display text-[38px] uppercase">Productos <span className="font-sans text-[16px] text-muted">{cat.products.length}</span></h1>
-        <div className="flex flex-wrap gap-2">
-          <input className={`${inputCls} h-11 w-[200px]`} placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar productos" />
-          <select className={`${inputCls} h-11`} value={filterCat} onChange={(e) => setFilterCat(e.target.value)} aria-label="Categoría">
-            <option value="">Todas</option>
-            {cat.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <button onClick={() => setEditing(blank())} className="flex h-11 items-center gap-2 rounded-lg bg-chrome px-4 text-[14px] font-extrabold"><Plus size={18} /> Nuevo</button>
-        </div>
-      </div>
+      <PageHead title="Productos" count={cat.products.length}>
+        <PrimaryBtn onClick={() => setEditing(blank())}><Plus size={18} /> Nuevo producto</PrimaryBtn>
+      </PageHead>
+      <Toolbar>
+        <SearchInput value={q} onChange={setQ} placeholder="Buscar producto" />
+        <FilterSelect label="Categoría" value={filterCat} onChange={setFilterCat}>
+          <option value="">Todas las categorías</option>
+          {cat.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </FilterSelect>
+        <FilterSelect label="Visibilidad" value={visibility} onChange={setVisibility}>
+          <option value="">Visibles y ocultos</option>
+          <option value="visible">Solo visibles</option>
+          <option value="oculto">Solo ocultos</option>
+        </FilterSelect>
+      </Toolbar>
 
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[720px] border-collapse text-[14px]">

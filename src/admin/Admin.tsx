@@ -1,10 +1,11 @@
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import {
-  BarChart3, Boxes, CalendarDays, FolderTree, Layers, LogOut, Package, Settings, Shirt, ShoppingCart, Sparkles, Store, Truck, Users,
+  BarChart3, Boxes, CalendarDays, ExternalLink, FolderTree, Layers, LogOut, Menu, Package, Settings, Shirt, ShoppingCart, Sparkles, Truck, Users, X,
 } from 'lucide-react'
 import { isDemo } from '@/lib/supabase'
 import { useAuth } from '@/store/auth'
-import { Spinner, Wordmark } from '@/components/ui'
+import { Spinner } from '@/components/ui'
 import Dashboard from './Dashboard'
 import Orders from './Orders'
 import Schedule from './Schedule'
@@ -22,11 +23,11 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Pac
   { group: 'Ventas', items: [
     { to: '/admin', label: 'Resumen', icon: BarChart3, end: true },
     { to: '/admin/pedidos', label: 'Pedidos', icon: Package },
-    { to: '/admin/agenda', label: 'Agenda de entregas', icon: CalendarDays },
+    { to: '/admin/agenda', label: 'Agenda', icon: CalendarDays },
     { to: '/admin/clientes', label: 'Clientes', icon: Users },
   ] },
   { group: 'Inventario', items: [
-    { to: '/admin/inventario', label: 'Inventario', icon: Boxes },
+    { to: '/admin/inventario', label: 'Stock', icon: Boxes },
     { to: '/admin/compras', label: 'Compras', icon: ShoppingCart },
   ] },
   { group: 'Catálogo', items: [
@@ -41,8 +42,68 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Pac
   ] },
 ]
 
+function Sidebar({ email, onSignOut, onNavigate, onClose }: { email: string; onSignOut: () => void; onNavigate?: () => void; onClose?: () => void }) {
+  const initials = email.slice(0, 2).toUpperCase()
+  const link = ({ isActive }: { isActive: boolean }) =>
+    `group relative flex h-9 items-center gap-3 rounded-md px-3 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+      isActive ? 'bg-white/[.08] text-white' : 'text-[#a9a9b0] hover:bg-white/[.04] hover:text-white'
+    }`
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-2 px-5 pb-5 pt-6">
+        <Link to="/admin" onClick={onNavigate} className="flex items-baseline gap-2">
+          <span className="font-brand text-[20px] font-bold tracking-[0.06em] text-chrome">ICONE</span>
+          <span className="rounded bg-white/[.08] px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.14em] text-[#a9a9b0]">ADMIN</span>
+        </Link>
+        <span className="flex items-center gap-1">
+          {isDemo && <span title="Modo demo: pedidos y compras se guardan en este navegador; los cambios de catálogo se pierden al recargar." className="rounded-full border border-[#5a5320] px-2 py-0.5 text-[10px] font-bold text-[#e8e2a0]">DEMO</span>}
+          {onClose && <button aria-label="Cerrar menú" onClick={onClose} className="flex h-9 w-9 items-center justify-center"><X size={18} /></button>}
+        </span>
+      </div>
+
+      <nav aria-label="Panel" className="scroll-thin flex-1 overflow-y-auto px-3 pb-4">
+        {NAV.map((g) => (
+          <div key={g.group} className="mb-5">
+            <span className="mb-1.5 block px-3 text-[10px] font-bold tracking-[0.16em] text-[#5f5f67] uppercase">{g.group}</span>
+            <div className="flex flex-col gap-0.5">
+              {g.items.map((it) => (
+                <NavLink key={it.to} to={it.to} end={it.end} onClick={onNavigate} className={link}>
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <span aria-hidden className="bg-chrome absolute left-0 top-1.5 h-6 w-[3px] rounded-r" />}
+                      <it.icon size={16} strokeWidth={isActive ? 2.2 : 1.8} className="shrink-0" />
+                      <span className="truncate">{it.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-[#1c1c20] p-3">
+        <a href="/" target="_blank" rel="noreferrer" className="mb-2 flex h-9 items-center gap-3 rounded-md px-3 text-[13px] font-semibold text-[#a9a9b0] hover:bg-white/[.04] hover:text-white">
+          <ExternalLink size={16} /> Ver tienda
+        </a>
+        <div className="flex items-center gap-2.5 rounded-lg bg-white/[.03] p-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-chrome text-[11px] font-extrabold">{initials}</span>
+          <span className="min-w-0 flex-1 truncate text-[12px] text-[#c4c4ca]" title={email}>{email}</span>
+          <button onClick={onSignOut} aria-label="Cerrar sesión" title="Cerrar sesión" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#a9a9b0] hover:bg-white/[.06] hover:text-white">
+            <LogOut size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Admin() {
   const { status, user, isAdmin, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => setOpen(false), [pathname])
 
   if (status === 'loading') return <Spinner />
   if (!user) return <Navigate to="/ingresar?next=/admin" replace />
@@ -59,34 +120,29 @@ export default function Admin() {
     )
   }
 
-  const link = ({ isActive }: { isActive: boolean }) =>
-    `flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-[14px] font-bold ${isActive ? 'bg-silver text-ink' : 'text-[#c4c4ca] hover:bg-white/5'}`
-
   return (
-    <div className="flex min-h-screen flex-col bg-[#0c0c0e] text-silver md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-5 border-b border-line p-4 md:sticky md:top-0 md:h-screen md:w-[230px] md:overflow-y-auto md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between md:flex-col md:items-start md:gap-1">
-          <Wordmark size="sm" />
-          <span className="text-[11px] font-extrabold tracking-[0.16em] text-muted">PANEL ADMIN</span>
-        </div>
-        <nav aria-label="Panel" className="flex gap-1 overflow-x-auto md:flex-col md:gap-4 md:overflow-visible">
-          {NAV.map((g) => (
-            <div key={g.group} className="flex gap-1 md:flex-col">
-              <span className="hidden px-3 text-[10px] font-extrabold tracking-[0.18em] text-[#6a6a72] uppercase md:block">{g.group}</span>
-              {g.items.map((it) => (
-                <NavLink key={it.to} to={it.to} end={it.end} className={link}><it.icon size={17} /> {it.label}</NavLink>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto hidden flex-col gap-1 md:flex">
-          <a href="/" target="_blank" rel="noreferrer" className={link({ isActive: false })}><Store size={17} /> Ver tienda</a>
-          <button onClick={() => void signOut()} className={link({ isActive: false })}><LogOut size={17} /> Salir</button>
-          <span className="truncate px-3 text-[11px] text-muted">{user.email}</span>
-          {isDemo && <p className="m-0 mt-2 rounded-lg bg-[#2a2a10] p-3 text-[12px] text-[#e8e2a0]">Modo demo: pedidos y compras se guardan en este navegador; los cambios de catálogo se pierden al recargar.</p>}
-        </div>
+    <div className="min-h-screen bg-[#0c0c0e] text-silver">
+      {/* escritorio: barra fija */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] border-r border-[#1c1c20] bg-[#08080a] lg:block">
+        <Sidebar email={user.email} onSignOut={() => void signOut()} />
       </aside>
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+
+      {/* móvil: barra superior + cajón */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#1c1c20] bg-[#08080a] px-4 lg:hidden">
+        <button aria-label="Abrir menú" onClick={() => setOpen(true)} className="flex h-10 w-10 items-center justify-center"><Menu size={22} /></button>
+        <span className="font-brand text-[18px] font-bold tracking-[0.06em] text-chrome">ICONE</span>
+        <span className="w-10" />
+      </header>
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú del panel">
+          <button aria-label="Cerrar menú" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-[260px] border-r border-[#1c1c20] bg-[#08080a]">
+            <Sidebar email={user.email} onSignOut={() => void signOut()} onNavigate={() => setOpen(false)} onClose={() => setOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      <main className="min-w-0 p-4 sm:p-6 lg:ml-[240px] lg:p-8">
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="pedidos" element={<Orders />} />

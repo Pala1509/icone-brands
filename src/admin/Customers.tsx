@@ -4,7 +4,7 @@ import { adminListCustomers, adminListOrders } from '@/lib/api'
 import { money, waLink } from '@/lib/format'
 import { Spinner } from '@/components/ui'
 import type { Customer, Order } from '@/lib/types'
-import { Empty, PageHead, Table, aInput } from './ui'
+import { Empty, PageHead, SearchInput, Table, Toolbar } from './ui'
 
 interface Row { key: string; name: string; email: string; phone: string; city: string; registered: boolean; marketing: boolean; orders: number; spent: number; last: string | null }
 
@@ -54,10 +54,12 @@ export default function Customers() {
   return (
     <div className="flex flex-col gap-5">
       <PageHead title="Clientes" count={rows.length}>
-        <input className={`${aInput} w-[220px]`} placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar clientes" />
-        <label className="flex h-11 items-center gap-2 text-[13px] font-bold"><input type="checkbox" className="h-5 w-5 accent-[#EDEDF0]" checked={onlyMarketing} onChange={(e) => setOnlyMarketing(e.target.checked)} /> Aceptan promociones</label>
-        <button onClick={exportCsv} className="flex h-11 items-center rounded-lg border border-line-2 px-4 text-[14px] font-bold">Exportar CSV</button>
+        <button onClick={exportCsv} className="flex h-10 items-center rounded-lg border border-line-2 px-4 text-[13px] font-bold hover:border-silver">Exportar CSV</button>
       </PageHead>
+      <Toolbar>
+        <SearchInput value={q} onChange={setQ} placeholder="Buscar nombre, correo, celular o ciudad" />
+        <label className="flex h-11 shrink-0 items-center gap-2 text-[13px] font-bold"><input type="checkbox" className="h-5 w-5 accent-[#EDEDF0]" checked={onlyMarketing} onChange={(e) => setOnlyMarketing(e.target.checked)} /> Solo los que aceptan promociones</label>
+      </Toolbar>
       {rows.length === 0 ? <Empty>Aún no hay clientes.</Empty> : (
         <Table head={['Cliente', 'Contacto', 'Ciudad', 'Pedidos', 'Total comprado', '']} minW={760}>
           {rows.map((r) => (
