@@ -10,6 +10,7 @@ import { createOrder, slotAvailability } from '@/lib/api'
 import { dayChip, money, prettyDate, upcomingDates } from '@/lib/format'
 import { priceOrder } from '@/lib/pricing'
 import { isDemo } from '@/lib/supabase'
+import { useAuth } from '@/store/auth'
 import type { DeliveryType, PayMode, PaymentMethod } from '@/lib/types'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -37,6 +38,23 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
+
+  // Con sesión iniciada llenamos los datos guardados del cliente
+  const { user, profile } = useAuth()
+  useEffect(() => {
+    if (!user) return
+    setEmail((v) => v || user.email)
+    if (!profile) return
+    setName((v) => v || profile.full_name)
+    setPhone((v) => v || profile.phone)
+    setDoc((v) => v || profile.document)
+    setAddress((v) => v || profile.address)
+    if (profile.city && shippingRates.some((r) => r.city === profile.city)) {
+      const r = shippingRates.find((x) => x.city === profile.city)!
+      setType((t) => (t === 'domicilio' && !r.allows_home_slot ? 'nacional' : t))
+      setCity(profile.city)
+    }
+  }, [user, profile, shippingRates])
 
   const homeCities = shippingRates.filter((r) => r.allows_home_slot)
   const cityOptions = type === 'nacional' ? shippingRates.filter((r) => !r.allows_home_slot) : homeCities
@@ -128,7 +146,12 @@ export default function Checkout() {
   return (
     <form onSubmit={submit} noValidate className="mx-auto flex max-w-[1220px] flex-wrap items-start gap-10 px-4 pb-20 pt-9 sm:px-6">
       <div className="flex min-w-0 flex-[999_1_580px] flex-col gap-9">
-        <h1 className="m-0 font-display text-[44px] uppercase sm:text-[52px]">Finaliza y agenda</h1>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="m-0 font-display text-[44px] uppercase sm:text-[52px]">Finaliza y agenda</h1>
+          {!user && (
+            <span className="text-[14px] text-[#c4c4ca]">¿Tienes cuenta? <Link to="/ingresar?next=/checkout" className="font-bold text-silver underline">Inicia sesión</Link> y llenamos tus datos.</span>
+          )}
+        </div>
 
         <fieldset className="m-0 flex flex-col gap-3.5 border-0 p-0">
           <legend className="mb-3.5 text-[13px] font-extrabold tracking-[0.16em] text-[#b5b5bc]">1 · TUS DATOS</legend>

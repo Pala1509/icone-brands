@@ -60,6 +60,14 @@ Deno.serve(async (req) => {
 
   const db = adminClient()
 
+  // Si el cliente inició sesión, el pedido queda ligado a su cuenta
+  let userId: string | null = null
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  if (token && token !== Deno.env.get('SUPABASE_ANON_KEY')) {
+    const { data } = await db.auth.getUser(token)
+    userId = data.user?.id ?? null
+  }
+
   // ---------- catálogo y ajustes ----------
   const variantIds = [...new Set(p.items.map((i) => i.variant_id))]
   const [{ data: variants, error: vErr }, { data: settings }, { data: rate }] = await Promise.all([
@@ -147,6 +155,7 @@ Deno.serve(async (req) => {
     .from('orders')
     .insert({
       status: isCOD ? 'por_confirmar' : 'pendiente_pago',
+      user_id: userId,
       customer_name: customer.name,
       customer_phone: customer.phone,
       customer_email: customer.email,

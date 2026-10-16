@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { Wordmark } from './ui'
 import { ProductArt } from './ProductArt'
 import { useCatalog } from '@/store/catalog'
 import { cartCount, useCart } from '@/store/cart'
+import { useAuth } from '@/store/auth'
 
 const shopBy = [
   { label: 'Lo nuevo', to: '/tienda?filtro=nuevo' },
@@ -17,6 +18,7 @@ const shopBy = [
 export function Header() {
   const { categories, products } = useCatalog()
   const lines = useCart((s) => s.lines)
+  const user = useAuth((s) => s.user)
   const setCartOpen = useCart((s) => s.setOpen)
   const [mega, setMega] = useState(false)
   const [mobile, setMobile] = useState(false)
@@ -79,6 +81,10 @@ export function Header() {
 
         <div className="flex items-center gap-1">
           <Link to="/tienda" aria-label="Buscar productos" className="hidden h-11 w-11 items-center justify-center sm:flex"><Search size={22} /></Link>
+          <Link to={user ? '/cuenta' : '/ingresar'} aria-label={user ? 'Mi cuenta' : 'Iniciar sesión'} className="relative flex h-11 w-11 items-center justify-center">
+            <User size={22} />
+            {user && <span aria-hidden className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-[#9fe0b8]" />}
+          </Link>
           <button aria-label={`Abrir carrito, ${count} productos`} onClick={() => setCartOpen(true)} className="relative flex h-11 w-11 items-center justify-center">
             <ShoppingBag size={22} />
             {count > 0 && (
@@ -147,7 +153,7 @@ export function Header() {
               ))}
             </div>
             <div className="flex flex-col">
-              {[['/colecciones', 'Colecciones'], ['/combo', 'Crea tu combo'], ['/nosotros', 'Sobre nosotros'], ['/pedido', 'Seguir mi pedido']].map(([to, label]) => (
+              {[['/colecciones', 'Colecciones'], ['/combo', 'Crea tu combo'], ['/nosotros', 'Sobre nosotros'], ['/pedido', 'Seguir mi pedido'], user ? ['/cuenta', 'Mi cuenta'] : ['/ingresar', 'Ingresar / Registrarme']].map(([to, label]) => (
                 <Link key={to} to={to} className="flex h-12 items-center border-b border-line font-display text-[22px] uppercase">{label}</Link>
               ))}
             </div>

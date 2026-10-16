@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react'
-import { adminSaveProduct, adminSaveVariants, adminUploadImage, loadCatalog, type Catalog } from '@/lib/api'
+import { adminSaveProduct, adminSaveVariants, adminUploadImage, type Catalog } from '@/lib/api'
+import { useAdminCatalog } from './adminStore'
 import { money } from '@/lib/format'
 import { Spinner, inputCls } from '@/components/ui'
 import { ProductImage } from '@/components/ProductArt'
@@ -11,13 +12,13 @@ const TAGS: ProductTag[] = ['nuevo', 'top', 'ultimos', 'oferta']
 const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
 export default function Products() {
-  const [cat, setCat] = useState<Catalog | null>(null)
+  const { data: cat, load } = useAdminCatalog()
   const [editing, setEditing] = useState<Product | null>(null)
   const [q, setQ] = useState('')
   const [filterCat, setFilterCat] = useState('')
 
-  const reload = () => loadCatalog({ includeInactive: true }).then(setCat)
-  useEffect(() => { void reload() }, [])
+  const reload = load
+  useEffect(() => { if (!cat) void load() }, [cat, load])
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -157,6 +158,8 @@ function Editor({ initial, catalog, onClose, onSaved }: { initial: Product; cata
             </select>
           </label>
           <label className={label}>Precio (COP)<input className={inputCls} inputMode="numeric" value={p.price || ''} onChange={(e) => set('price', Number(e.target.value.replace(/\D/g, '')) || 0)} /></label>
+          <label className={label}>Costo por unidad (lo que te cuesta, para el margen)<input className={inputCls} inputMode="numeric" value={p.cost ?? ''} onChange={(e) => set('cost', Number(e.target.value.replace(/\D/g, '')) || null)} /></label>
+          <label className={label}>Margen<span className="flex h-[50px] items-center text-[15px] font-bold text-silver">{p.cost && p.price ? `${money(p.price - p.cost)} · ${Math.round(((p.price - p.cost) / p.price) * 100)}%` : '—'}</span></label>
           <label className={label}>Precio antes (opcional, para ofertas)<input className={inputCls} inputMode="numeric" value={p.compare_at_price ?? ''} onChange={(e) => set('compare_at_price', Number(e.target.value.replace(/\D/g, '')) || null)} /></label>
           <label className={label}>Género
             <select className={inputCls} value={p.gender} onChange={(e) => set('gender', e.target.value as Product['gender'])}>

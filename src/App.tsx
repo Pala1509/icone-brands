@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Spinner } from './components/ui'
@@ -11,10 +11,17 @@ import About from './pages/About'
 import Checkout from './pages/Checkout'
 import Track from './pages/Track'
 import NotFound from './pages/NotFound'
+import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
+import { ForgotPassword, ResetPassword } from './pages/auth/Recover'
+import Account from './pages/Account'
+import { useAuth } from './store/auth'
 
 const Admin = lazy(() => import('./admin/Admin'))
 
 export default function App() {
+  const init = useAuth((st) => st.init)
+  useEffect(() => init(), [init])
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -30,6 +37,11 @@ export default function App() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="pedido" element={<Track />} />
         <Route path="pedido/:code" element={<Track />} />
+        <Route path="ingresar" element={<Login />} />
+        <Route path="registro" element={<Register />} />
+        <Route path="recuperar" element={<ForgotPassword />} />
+        <Route path="restablecer" element={<ResetPassword />} />
+        <Route path="cuenta" element={<Account />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route

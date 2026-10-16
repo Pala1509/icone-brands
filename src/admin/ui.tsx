@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react'
+import { X } from 'lucide-react'
+
+export const aInput =
+  'h-11 w-full rounded-lg border border-[#34343a] bg-[#121214] px-3 text-[14px] text-silver placeholder:text-[#8a8a92] focus:border-silver focus:outline-none'
+
+export function PageHead({ title, count, children }: { title: string; count?: number | string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="m-0 font-display text-[34px] uppercase sm:text-[38px]">
+        {title} {count !== undefined && <span className="font-sans text-[16px] text-muted">{count}</span>}
+      </h1>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+    </div>
+  )
+}
+
+export function PrimaryBtn({ children, onClick, disabled, type = 'button' }: { children: ReactNode; onClick?: () => void; disabled?: boolean; type?: 'button' | 'submit' }) {
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className="flex h-11 items-center gap-2 rounded-lg bg-chrome px-4 text-[14px] font-extrabold disabled:opacity-50">
+      {children}
+    </button>
+  )
+}
+
+export function GhostBtn({ children, onClick, disabled, danger }: { children: ReactNode; onClick?: () => void; disabled?: boolean; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex h-11 items-center gap-2 rounded-lg border px-4 text-[14px] font-bold disabled:opacity-50 ${danger ? 'border-transparent text-[#ff8a8a] hover:bg-[#3a1416]' : 'border-line-2 hover:border-silver'}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function Drawer({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  return (
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
+      <button aria-label="Cerrar" className="absolute inset-0 bg-black/70" onClick={onClose} />
+      <div className={`absolute inset-y-0 right-0 flex w-full flex-col bg-[#0f0f11] ${wide ? 'max-w-[760px]' : 'max-w-[560px]'}`}>
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h2 className="m-0 font-display text-[28px] uppercase">{title}</h2>
+          <button aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center" onClick={onClose}><X /></button>
+        </div>
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">{children}</div>
+        {footer && <div className="flex gap-2 border-t border-line px-6 py-4">{footer}</div>}
+      </div>
+    </div>
+  )
+}
+
+export function Label({ text, children, className = '' }: { text: string; children: ReactNode; className?: string }) {
+  return (
+    <label className={`flex min-w-0 flex-col gap-1 text-[12px] text-muted ${className}`}>
+      {text}
+      {children}
+    </label>
+  )
+}
+
+export function ErrorNote({ children }: { children: ReactNode }) {
+  if (!children) return null
+  return <p role="alert" className="m-0 rounded-lg bg-[#3a1416] p-3 text-[13px] font-bold text-[#ffb3b3]">{children}</p>
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="m-0 rounded-xl border border-dashed border-line-2 p-8 text-center text-[14px] text-muted">{children}</p>
+}
+
+export function Table({ head, children, minW = 640 }: { head: ReactNode[]; children: ReactNode; minW?: number }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line">
+      <table className="w-full border-collapse text-[14px]" style={{ minWidth: minW }}>
+        <thead className="bg-[#121214] text-left text-[12px] text-muted">
+          <tr>{head.map((h, i) => <th key={i} className="p-3 font-bold">{h}</th>)}</tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  )
+}
+
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex h-11 items-center gap-2.5 text-[13px] font-bold">
+      <span className={`relative h-6 w-11 rounded-full transition ${on ? 'bg-silver' : 'bg-line-2'}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-ink transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      </span>
+      {label}
+    </button>
+  )
+}
+
+export const slugify = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')

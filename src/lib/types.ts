@@ -46,6 +46,7 @@ export interface Product {
   is_drop: boolean
   drop_headline: string | null
   images: string[]
+  cost?: number | null
   active: boolean
   created_at: string
   variants: Variant[]
@@ -130,6 +131,7 @@ export interface OrderItem {
 export interface Order {
   id: string
   code: string
+  user_id?: string | null
   status: OrderStatus
   customer_name: string
   customer_phone: string
@@ -187,4 +189,68 @@ export interface CheckoutResult {
   code: string
   checkout_url: string | null
   amount_due_now: number
+}
+
+export interface Profile {
+  id: string
+  full_name: string
+  phone: string
+  document: string
+  city: string
+  address: string
+  accepts_marketing: boolean
+}
+
+export interface Supplier {
+  id: string
+  name: string
+  contact: string
+  phone: string
+  notes: string
+}
+
+export interface PurchaseItem {
+  id: string
+  purchase_id: string
+  variant_id: string
+  qty: number
+  unit_cost: number
+}
+
+export interface Purchase {
+  id: string
+  code: string
+  supplier_id: string | null
+  status: 'borrador' | 'recibida' | 'anulada'
+  invoice_ref: string | null
+  notes: string | null
+  total_cost: number
+  ordered_at: string
+  received_at: string | null
+  created_at: string
+  items: PurchaseItem[]
+}
+
+export interface InventoryMovement {
+  id: number
+  variant_id: string
+  delta: number
+  reason: 'venta' | 'devolucion' | 'compra' | 'ajuste'
+  ref: string | null
+  note: string | null
+  created_at: string
+}
+
+export interface Customer {
+  id: string
+  full_name: string
+  phone: string
+  document: string
+  city: string
+  email: string
+  accepts_marketing: boolean
+  created_at: string
+  orders_count: number
+  total_spent: number
+  last_order_at: string | null
 }
