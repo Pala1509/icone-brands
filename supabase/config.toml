@@ -1,0 +1,14 @@
+# Configuración mínima para `supabase functions deploy`.
+# project_id se completa con `supabase link --project-ref <ref>`.
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.track-order]
+verify_jwt = false
+
+[functions.wompi-webhook]
+verify_jwt = false
+
+[functions.update-order-status]
+verify_jwt = true

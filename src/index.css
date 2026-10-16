@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0b;
+  --color-ink-2: #111113;
+  --color-ink-3: #19191c;
+  --color-line: #26262b;
+  --color-line-2: #3a3a42;
+  --color-paper: #ededea;
+  --color-paper-2: #d6d6d3;
+  --color-paper-3: #bdbdba;
+  --color-silver: #ededf0;
+  --color-muted: #a9a9b0;
+  --color-muted-dark: #4a4a50;
+
+  --font-display: "Anton", Impact, sans-serif;
+  --font-brand: "Cinzel", serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-marker: "Permanent Marker", cursive;
+}
+
+@utility text-chrome {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e2e6 38%, #8e8e96 52%, #d6d6db 64%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
+}
+
+@utility bg-chrome {
+  background: linear-gradient(180deg, #ffffff 0%, #d9d9de 45%, #a7a7ae 55%, #ededf0 100%);
+  color: #0a0a0b;
+}
+
+@utility skew-accent {
+  display: inline-block;
+  transform: skewX(-9deg);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-silver);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid #ededf0;
+    outline-offset: 2px;
+  }
+}
+
+.torn-edge {
+  display: block;
+  width: 100%;
+  height: 34px;
+}
