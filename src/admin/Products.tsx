@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react'
 import { adminSaveProduct, adminSaveVariants, adminUploadImage, type Catalog } from '@/lib/api'
 import { useAdminCatalog } from './adminStore'
-import { FilterSelect, PageHead, PrimaryBtn, SearchInput, Toolbar } from './ui'
+import { FilterSelect, MoneyInput, PageHead, PrimaryBtn, SearchInput, Toolbar } from './ui'
 import { money } from '@/lib/format'
 import { Spinner, inputCls } from '@/components/ui'
 import { ProductImage } from '@/components/ProductArt'
@@ -174,10 +174,10 @@ function Editor({ initial, catalog, onClose, onSaved }: { initial: Product; cata
               {category?.subcategories.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
-          <label className={label}>Precio (COP)<input className={inputCls} inputMode="numeric" value={p.price || ''} onChange={(e) => set('price', Number(e.target.value.replace(/\D/g, '')) || 0)} /></label>
-          <label className={label}>Costo por unidad (lo que te cuesta, para el margen)<input className={inputCls} inputMode="numeric" value={p.cost ?? ''} onChange={(e) => set('cost', Number(e.target.value.replace(/\D/g, '')) || null)} /></label>
+          <label className={label}>Precio (COP)<MoneyInput className={inputCls} value={p.price} onChange={(n) => set('price', n ?? 0)} /></label>
+          <label className={label}>Costo por unidad (lo que te cuesta, para el margen)<MoneyInput className={inputCls} value={p.cost} onChange={(n) => set('cost', n)} /></label>
           <label className={label}>Margen<span className="flex h-[50px] items-center text-[15px] font-bold text-silver">{p.cost && p.price ? `${money(p.price - p.cost)} · ${Math.round(((p.price - p.cost) / p.price) * 100)}%` : '—'}</span></label>
-          <label className={label}>Precio antes (opcional, para ofertas)<input className={inputCls} inputMode="numeric" value={p.compare_at_price ?? ''} onChange={(e) => set('compare_at_price', Number(e.target.value.replace(/\D/g, '')) || null)} /></label>
+          <label className={label}>Precio antes (opcional, para ofertas)<MoneyInput className={inputCls} value={p.compare_at_price} onChange={(n) => set('compare_at_price', n)} /></label>
           <label className={label}>Género
             <select className={inputCls} value={p.gender} onChange={(e) => set('gender', e.target.value as Product['gender'])}>
               <option value="unisex">Unisex</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option>

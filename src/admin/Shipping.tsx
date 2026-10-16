@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { adminDeleteShippingRate, adminDeleteSlot, adminSaveShippingRate, adminSaveSlot } from '@/lib/api'
-import { money } from '@/lib/format'
 import { Spinner } from '@/components/ui'
 import type { DeliverySlot, ShippingRate } from '@/lib/types'
 import { useAdminCatalog } from './adminStore'
-import { ErrorNote, GhostBtn, PageHead, PrimaryBtn, Table } from './ui'
+import { ErrorNote, GhostBtn, MoneyInput, PageHead, PrimaryBtn, Table } from './ui'
 
 /** Tarifas de envío por ciudad y franjas horarias de entrega (con cupos). */
 export default function Shipping() {
@@ -63,7 +62,7 @@ export default function Shipping() {
             <tr key={r.id} className="border-t border-line">
               <td className="p-2"><input aria-label="Ciudad" className={cell} value={r.city} onChange={(e) => setRate(i, { city: e.target.value })} /></td>
               <td className="p-2"><input aria-label="Departamento" className={cell} value={r.department} onChange={(e) => setRate(i, { department: e.target.value })} /></td>
-              <td className="p-2"><input aria-label="Valor" className={cell} inputMode="numeric" value={r.price} onChange={(e) => setRate(i, { price: Number(e.target.value.replace(/\D/g, '')) || 0 })} /><span className="text-[11px] text-muted">{money(r.price)}</span></td>
+              <td className="p-2"><MoneyInput label="Valor" className={cell} value={r.price} placeholder="0" onChange={(n) => setRate(i, { price: n ?? 0 })} /></td>
               <td className="p-2"><input aria-label="Tiempo de entrega" className={cell} value={r.eta_label} onChange={(e) => setRate(i, { eta_label: e.target.value })} /></td>
               <td className="p-2 text-center"><input aria-label="Domicilio con hora" type="checkbox" className="h-5 w-5 accent-[#EDEDF0]" checked={r.allows_home_slot} onChange={(e) => setRate(i, { allows_home_slot: e.target.checked })} /></td>
               <td className="p-2"><button aria-label="Quitar ciudad" className="flex h-10 w-10 items-center justify-center text-[#ff8a8a]" onClick={() => setRates(rates.filter((_, j) => j !== i))}><Trash2 size={16} /></button></td>

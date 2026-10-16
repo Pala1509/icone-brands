@@ -4,6 +4,28 @@ import { Search, X } from 'lucide-react'
 export const aInput =
   'h-11 w-full rounded-lg border border-[#34343a] bg-[#121214] px-3 text-[14px] text-silver placeholder:text-[#8a8a92] focus:border-silver focus:outline-none'
 
+/** Número con puntos de mil: 120000 → "120.000" */
+export const thousands = (n: number | null | undefined) => (n ? n.toLocaleString('es-CO', { maximumFractionDigits: 0 }) : '')
+
+/** Campo de plata: se escribe con puntos de mil y guarda el número limpio. */
+export function MoneyInput({ value, onChange, className = aInput, placeholder, label }: {
+  value: number | null | undefined; onChange: (n: number | null) => void; className?: string; placeholder?: string; label?: string
+}) {
+  return (
+    <span className="relative block">
+      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-muted">$</span>
+      <input
+        aria-label={label}
+        inputMode="numeric"
+        className={`${className} w-full pl-7`}
+        placeholder={placeholder}
+        value={thousands(value)}
+        onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); onChange(d ? Number(d) : null) }}
+      />
+    </span>
+  )
+}
+
 export function PageHead({ title, count, children }: { title: string; count?: number | string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -45,7 +67,7 @@ export function Drawer({ title, onClose, children, footer, wide }: { title: stri
           <h2 className="m-0 font-display text-[28px] uppercase">{title}</h2>
           <button aria-label="Cerrar" className="flex h-11 w-11 items-center justify-center" onClick={onClose}><X /></button>
         </div>
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">{children}</div>
+        <div className="scroll-thin flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6 [&>*]:shrink-0">{children}</div>
         {footer && <div className="flex gap-2 border-t border-line px-6 py-4">{footer}</div>}
       </div>
     </div>
@@ -72,7 +94,7 @@ export function Empty({ children }: { children: ReactNode }) {
 
 export function Table({ head, children, minW = 640 }: { head: ReactNode[]; children: ReactNode; minW?: number }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div className="scroll-thin shrink-0 overflow-x-auto rounded-xl border border-line">
       <table className="w-full border-collapse text-[14px]" style={{ minWidth: minW }}>
         <thead className="bg-[#121214] text-left text-[12px] text-muted">
           <tr>{head.map((h, i) => <th key={i} className="p-3 font-bold">{h}</th>)}</tr>

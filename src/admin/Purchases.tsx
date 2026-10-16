@@ -9,7 +9,7 @@ import { Spinner } from '@/components/ui'
 import type { Purchase, Supplier } from '@/lib/types'
 import type { Catalog } from '@/lib/api'
 import { useAdminCatalog, variantLabel } from './adminStore'
-import { Drawer, Empty, ErrorNote, GhostBtn, Label, PageHead, PrimaryBtn, Table, aInput } from './ui'
+import { Drawer, Empty, ErrorNote, GhostBtn, Label, MoneyInput, PageHead, PrimaryBtn, Table, aInput, thousands } from './ui'
 
 const STATUS: Record<Purchase['status'], string> = { borrador: 'Borrador', recibida: 'Recibida', anulada: 'Anulada' }
 const TONE: Record<Purchase['status'], string> = { borrador: 'bg-[#3a2e10] text-[#f0d68a]', recibida: 'bg-[#123222] text-[#9fe0b8]', anulada: 'bg-[#2a2a30] text-muted' }
@@ -217,15 +217,19 @@ function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone, onCa
               </select>
             </Label>
             <Label text="Cantidad"><input className={aInput} inputMode="numeric" value={pick.qty} onChange={(e) => setPick({ ...pick, qty: e.target.value.replace(/\D/g, '') })} /></Label>
-            <Label text="Costo unitario"><input className={aInput} inputMode="numeric" placeholder={product?.cost ? String(product.cost) : '$'} value={pick.cost} onChange={(e) => setPick({ ...pick, cost: e.target.value.replace(/\D/g, '') })} /></Label>
+            <Label text="Costo unitario"><MoneyInput placeholder={product?.cost ? thousands(product.cost) : '0'} value={pick.cost ? Number(pick.cost) : null} onChange={(n) => setPick({ ...pick, cost: n ? String(n) : '' })} /></Label>
           </div>
           <div className="flex flex-wrap gap-2">
             <GhostBtn onClick={addLine}><Plus size={16} /> Agregar</GhostBtn>
             <GhostBtn onClick={addAllSizes} disabled={!product}>Agregar todas las tallas de ese color</GhostBtn>
           </div>
-          {product && (
-            <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
-              <span className="text-[12px] font-bold text-muted">FOTOS DE {product.name.toUpperCase()} · se ven en la tienda</span>
+          <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
+            <span className="flex items-center gap-2 text-[12px] font-extrabold tracking-[0.12em] text-muted"><ImagePlus size={14} /> FOTOS DEL PRODUCTO</span>
+            {!product ? (
+              <p className="m-0 rounded-lg border border-dashed border-line-2 p-4 text-[13px] text-muted">Elige el producto arriba y aquí le subes las fotos. Las mismas fotos salen en la tienda.</p>
+            ) : (
+              <>
+              <span className="text-[12px] text-muted">{product.name} · la primera es la foto principal en la tienda</span>
               <div className="flex flex-wrap gap-2">
                 {product.images.map((src, i) => (
                   <div key={src} className="relative h-20 w-20 overflow-hidden rounded-lg border border-line">
@@ -239,8 +243,9 @@ function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone, onCa
                   <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void uploadPhotos(e.target.files); e.target.value = '' }} />
                 </label>
               </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
 
@@ -257,8 +262,8 @@ function PurchaseEditor({ initial, suppliers, cat, exists, onClose, onDone, onCa
               </td>
               <td className="p-3">
                 {editable ? (
-                  <input aria-label="Costo unitario" inputMode="numeric" className="h-10 w-28 rounded-md border border-line-2 bg-[#121214] px-2" value={i.unit_cost}
-                    onChange={(e) => setP({ ...p, items: p.items.map((x) => (x.id === i.id ? { ...x, unit_cost: Number(e.target.value.replace(/\D/g, '')) || 0 } : x)) })} />
+                  <MoneyInput label="Costo unitario" className="h-10 w-32 rounded-md border border-line-2 bg-[#121214] px-2" value={i.unit_cost}
+                    onChange={(n) => setP({ ...p, items: p.items.map((x) => (x.id === i.id ? { ...x, unit_cost: n ?? 0 } : x)) })} />
                 ) : money(i.unit_cost)}
               </td>
               <td className="p-3 font-bold">{money(i.qty * i.unit_cost)}</td>

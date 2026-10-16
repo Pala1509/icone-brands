@@ -66,19 +66,44 @@
   height: 34px;
 }
 
-/* scroll delgado para paneles */
-.scroll-thin {
-  scrollbar-width: thin;
-  scrollbar-color: #2a2a30 transparent;
+/* barra de scroll de la marca (cromada, delgada, sin flechas) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
+::-webkit-scrollbar-track {
+  background: #0a0a0c;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f4f4f6 0%, #8d8d96 45%, #3c3c44 100%);
+  border: 2px solid #0a0a0c;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #b4b4bc 45%, #5a5a62 100%);
+}
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+/* Firefox no permite degradado: color plano */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #8d8d96 #0a0a0c;
+  }
+}
+
+/* paneles internos: misma barra, fondo transparente */
 .scroll-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-.scroll-thin::-webkit-scrollbar-thumb {
-  background: #2a2a30;
-  border-radius: 999px;
-}
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  background-clip: padding-box;
 }
