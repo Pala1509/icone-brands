@@ -10,6 +10,7 @@ import type {
 
 const cat = (id: string, slug: string, name: string, kind: Category['kind'], sort: number, size_type: Category['size_type'], subs: string[]): Category => ({
   id, slug, name, kind, sort, size_type,
+  image: `/categorias/${slug}.webp`,
   subcategories: subs.map((s, i) => ({
     id: `${id}-${i + 1}`,
     category_id: id,

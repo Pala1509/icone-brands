@@ -15,7 +15,7 @@ const q = (v: unknown): string => {
 const out: string[] = ['-- Datos de ejemplo (generado por scripts/gen-seed.ts). Precios de EJEMPLO.', 'begin;']
 
 for (const c of m.categories) {
-  out.push(`insert into categories (slug, name, kind, size_type, sort) values (${q(c.slug)}, ${q(c.name)}, ${q(c.kind)}, ${q(c.size_type)}, ${c.sort});`)
+  out.push(`insert into categories (slug, name, kind, size_type, sort, image) values (${q(c.slug)}, ${q(c.name)}, ${q(c.kind)}, ${q(c.size_type)}, ${c.sort}, ${q(c.image ?? null)});`)
   for (const s of c.subcategories) {
     out.push(`insert into subcategories (category_id, slug, name, sort) select id, ${q(s.slug)}, ${q(s.name)}, ${s.sort} from categories where slug = ${q(c.slug)};`)
   }

@@ -146,7 +146,7 @@ function CategoryTile({ cat, photo }: { cat: Category; photo?: string | null }) 
           <ProductArt kind={cat.kind} className={`absolute left-1/2 top-[34%] ${cat.kind === 'shoe' || cat.kind === 'set' ? 'w-[110%]' : 'w-[80%]'} -translate-x-1/2 -translate-y-1/2 text-white/[.06]`} strokeWidth={cat.kind === 'shoe' ? 1.2 : 0.6} />
         </div>
       )}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 via-55% to-black/5" />
       <ProductArt kind={cat.kind} className="icon-line mb-3 h-11 w-auto max-w-[64px] text-white transition group-hover:-translate-y-1" strokeWidth={1.6} />
       <span className="font-display text-[22px] uppercase leading-none tracking-[0.03em] text-white sm:text-[24px]">{cat.name}</span>
       <span className="mt-2 border-b border-white/70 pb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-white/90 group-hover:border-white">VER TODO</span>
