@@ -24,11 +24,11 @@ export default function Home() {
   return (
     <>
       {/* ---------- PORTADA (el encabezado flota encima) ---------- */}
-      <section className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-ink lg:min-h-[min(88vh,820px)]">
+      <section className="relative isolate flex min-h-[860px] items-end overflow-hidden sm:min-h-[640px] lg:items-center bg-ink lg:min-h-[min(88vh,820px)]">
         {settings?.hero_image ? (
           <>
-            <img src={settings.hero_image} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]" />
-            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/70 to-black/10" />
+            <img src={settings.hero_image} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[74%_center]" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/80 to-black/25 lg:bg-gradient-to-r lg:from-black lg:via-black/70 lg:to-black/10" />
           </>
         ) : (
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_72%_45%,#34343a_0%,#141416_42%,#070708_78%)]">

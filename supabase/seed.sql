@@ -366,5 +366,5 @@ insert into shipping_rates (city, department, price, eta_label, allows_home_slot
 insert into delivery_slots (label, start_time, end_time, capacity) values ('9:00 a 12:00 m', '09:00', '12:00', 8);
 insert into delivery_slots (label, start_time, end_time, capacity) values ('2:00 a 5:00 pm', '14:00', '17:00', 8);
 insert into delivery_slots (label, start_time, end_time, capacity) values ('6:00 a 8:00 pm', '18:00', '20:00', 6);
-update store_settings set whatsapp = '573000000000', instagram = 'iconebrands', pickup_address = '[DIRECCIÓN DEL PUNTO], Medellín', pickup_hours = '[DÍAS Y HORAS]', deposit_pct = 50, returns_policy = '[TU POLÍTICA DE CAMBIOS]' where id = 1;
+update store_settings set whatsapp = '573000000000', instagram = 'iconebrands', pickup_address = '[DIRECCIÓN DEL PUNTO], Medellín', pickup_hours = '[DÍAS Y HORAS]', deposit_pct = 50, returns_policy = '[TU POLÍTICA DE CAMBIOS]', hero_image = '/portada.webp' where id = 1;
 commit;

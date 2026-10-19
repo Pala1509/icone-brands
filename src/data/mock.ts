@@ -173,7 +173,7 @@ export const settings: StoreSettings = {
   pickup_hours: '[DÍAS Y HORAS]',
   deposit_pct: 50,
   returns_policy: '[TU POLÍTICA DE CAMBIOS]',
-  hero_image: null,
+  hero_image: '/portada.webp',
   hero_kicker: 'Nueva colección',
   hero_title: 'Hecho diferente.|Hecho para brillar.',
   hero_subtitle: 'Ropa y zapatillas premium en textil turco y peruano. Agenda tu entrega y paga seguro.',

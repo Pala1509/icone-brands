@@ -55,7 +55,7 @@ for (const d of m.deliverySlots) {
 }
 
 const st = m.settings
-out.push(`update store_settings set whatsapp = ${q(st.whatsapp)}, instagram = ${q(st.instagram)}, pickup_address = ${q(st.pickup_address)}, pickup_hours = ${q(st.pickup_hours)}, deposit_pct = ${st.deposit_pct}, returns_policy = ${q(st.returns_policy)} where id = 1;`)
+out.push(`update store_settings set whatsapp = ${q(st.whatsapp)}, instagram = ${q(st.instagram)}, pickup_address = ${q(st.pickup_address)}, pickup_hours = ${q(st.pickup_hours)}, deposit_pct = ${st.deposit_pct}, returns_policy = ${q(st.returns_policy)}, hero_image = ${q(st.hero_image)} where id = 1;`)
 out.push('commit;', '')
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), out.join('\n'))
