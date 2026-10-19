@@ -531,3 +531,23 @@ function demoCreateOrder(payload: CheckoutPayload): CheckoutResult {
   })
   return { code, checkout_url: null, amount_due_now: price.dueNow }
 }
+
+/* ------------------------------------------------------------------ */
+/* Boletín                                                             */
+/* ------------------------------------------------------------------ */
+
+/** Guarda el correo para avisos de drops. Si ya estaba, cuenta como éxito. */
+export async function subscribe(email: string): Promise<void> {
+  const clean = email.trim().toLowerCase()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) throw new Error('Escribe un correo válido.')
+  if (!supabase) {
+    try {
+      const key = 'icone-subs'
+      const list: string[] = JSON.parse(localStorage.getItem(key) ?? '[]')
+      if (!list.includes(clean)) localStorage.setItem(key, JSON.stringify([...list, clean]))
+    } catch { /* sin almacenamiento: igual respondemos bien en demo */ }
+    return
+  }
+  const { error } = await supabase.from('subscribers').insert({ email: clean })
+  if (error && error.code !== '23505') throw new Error('No pudimos guardar tu correo. Intenta de nuevo.')
+}

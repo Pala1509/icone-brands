@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { Search, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { ImagePlus, Search, X } from 'lucide-react'
+import { adminUploadImage } from '@/lib/api'
 
 export const aInput =
   'h-11 w-full rounded-lg border border-[#34343a] bg-[#121214] px-3 text-[14px] text-silver placeholder:text-[#8a8a92] focus:border-silver focus:outline-none'
@@ -139,5 +140,38 @@ export function FilterSelect({ value, onChange, label, children }: { value: stri
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`${aInput} sm:w-[210px] sm:shrink-0`}>
       {children}
     </select>
+  )
+}
+
+/** Una sola foto con vista previa: subir, cambiar o quitar. */
+export function ImageField({ value, onChange, hint, aspect = 'aspect-[16/9]', width = 'max-w-[420px]' }: { value: string | null | undefined; onChange: (url: string | null) => void; hint?: string; aspect?: string; width?: string }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const upload = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try { onChange(await adminUploadImage(file)) } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo subir la foto') }
+    setBusy(false)
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <div className={`relative w-full overflow-hidden rounded-lg border border-dashed border-line-2 bg-[#121214] ${width} ${aspect}`}>
+        {value ? (
+          <>
+            <img src={value} alt="" className="h-full w-full object-cover" />
+            <button type="button" aria-label="Quitar foto" onClick={() => onChange(null)} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/75"><X size={14} /></button>
+          </>
+        ) : (
+          <span className="flex h-full flex-col items-center justify-center gap-1 text-[12px] text-muted"><ImagePlus size={22} /> Sin foto</span>
+        )}
+      </div>
+      <label className={`flex h-10 w-fit cursor-pointer items-center gap-2 rounded-lg border border-line-2 px-4 text-[13px] font-bold hover:border-silver ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+        <ImagePlus size={16} /> {busy ? 'Subiendo…' : value ? 'Cambiar foto' : 'Subir foto'}
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+      </label>
+      {hint && <span className="text-[12px] text-muted">{hint}</span>}
+      {error && <span role="alert" className="text-[12px] text-[#ff8a8a]">{error}</span>}
+    </div>
   )
 }

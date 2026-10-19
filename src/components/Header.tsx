@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, Menu, Search, ShoppingBag, Truck, User, X } from 'lucide-react'
 import { Wordmark } from './ui'
 import { ProductArt } from './ProductArt'
 import { useCatalog } from '@/store/catalog'
@@ -15,7 +15,8 @@ const shopBy = [
   { label: 'Ofertas', to: '/tienda?filtro=ofertas' },
 ]
 
-export function Header() {
+/** overlay: transparente encima de la portada (solo en el inicio) */
+export function Header({ overlay = false }: { overlay?: boolean }) {
   const { categories, products } = useCatalog()
   const lines = useCart((s) => s.lines)
   const user = useAuth((s) => s.user)
@@ -54,9 +55,19 @@ export function Header() {
   const closeSoon = () => { closeTimer.current = window.setTimeout(() => setMega(false), 120) }
 
   return (
-    <header className="relative z-50 border-b border-[#1f1f23] bg-ink" onMouseLeave={closeSoon}>
-      <div className="bg-chrome px-4 py-2 text-center text-[11px] font-extrabold tracking-[0.14em] sm:text-[12px]">
-        ENVÍOS A TODA COLOMBIA · AGENDA TU ENTREGA · TARJETA, PSE Y NEQUI
+    <header
+      className={`relative z-50 ${overlay && !mega ? 'border-b border-white/10 bg-gradient-to-b from-black/80 via-black/35 to-transparent' : 'border-b border-[#1f1f23] bg-ink'}`}
+      onMouseLeave={closeSoon}
+    >
+      <div className={`border-b ${overlay && !mega ? 'border-white/10 bg-black/40' : 'border-[#1f1f23] bg-black'}`}>
+        <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-center gap-6 px-4 text-[11px] font-bold tracking-[0.12em] text-[#c4c4ca] sm:justify-between sm:px-6">
+          <span className="hidden items-center gap-2 sm:flex"><Truck size={14} aria-hidden /> ENVÍOS A TODA COLOMBIA</span>
+          <span className="flex items-center gap-2"><CalendarDays size={14} aria-hidden /> AGENDA TU ENTREGA · <span className="text-chrome">TARJETA, PSE Y NEQUI</span></span>
+          <span className="hidden items-center gap-5 md:flex">
+            <Link to="/nosotros#faq" className="hover:text-white">AYUDA</Link>
+            <Link to="/pedido" className="hover:text-white">SEGUIR MI PEDIDO</Link>
+          </span>
+        </div>
       </div>
       <nav aria-label="Principal" className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <button className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Abrir menú" onClick={() => setMobile(true)}>

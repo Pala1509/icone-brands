@@ -10,6 +10,7 @@ import { isDemo } from '@/lib/supabase'
 export function Layout() {
   const { status, error, load } = useCatalog()
   const { pathname, hash } = useLocation()
+  const isHome = pathname === '/'
 
   useEffect(() => { void load() }, [load])
 
@@ -19,13 +20,16 @@ export function Layout() {
   }, [pathname, hash])
 
   return (
-    <div className="flex min-h-screen flex-col bg-ink">
-      {isDemo && (
-        <div className="bg-[#2a2a10] px-4 py-1.5 text-center text-[12px] text-[#e8e2a0]">
-          Modo demo: datos de ejemplo y pagos simulados. Configura Supabase para usar datos reales.
-        </div>
-      )}
-      <Header />
+    <div className="relative flex min-h-screen flex-col bg-ink">
+      {/* en el inicio el encabezado flota encima de la portada */}
+      <div className={isHome ? 'absolute inset-x-0 top-0 z-50' : undefined}>
+        {isDemo && (
+          <div className="bg-[#2a2a10] px-4 py-1.5 text-center text-[12px] text-[#e8e2a0]">
+            Modo demo: datos de ejemplo y pagos simulados. Configura Supabase para usar datos reales.
+          </div>
+        )}
+        <Header overlay={isHome} />
+      </div>
       <main className="flex-1">
         {status === 'error' ? (
           <div className="mx-auto max-w-xl px-6 py-24 text-center">

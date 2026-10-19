@@ -4,7 +4,7 @@ import { adminDeleteCategory, adminDeleteSubcategory, adminSaveCategory, adminSa
 import { Spinner } from '@/components/ui'
 import type { Category, ProductKind, Subcategory } from '@/lib/types'
 import { useAdminCatalog } from './adminStore'
-import { Drawer, ErrorNote, GhostBtn, Label, PageHead, PrimaryBtn, aInput, slugify } from './ui'
+import { Drawer, ErrorNote, GhostBtn, ImageField, Label, PageHead, PrimaryBtn, aInput, slugify } from './ui'
 
 const KINDS: [ProductKind, string][] = [['shoe', 'Calzado'], ['set', 'Conjunto'], ['hoodie', 'Buzo / chaqueta'], ['tee', 'Camiseta'], ['pants', 'Pantalón'], ['acc', 'Accesorio']]
 const SIZES: [Category['size_type'], string][] = [['shoe', 'Numérica (37-44)'], ['apparel', 'Ropa (S-XXL)'], ['one', 'Talla única']]
@@ -92,6 +92,11 @@ function CategoryEditor({ initial, exists, onClose, onDone }: { initial: Categor
           </select>
         </Label>
         <Label text="Orden en el menú"><input className={aInput} inputMode="numeric" value={c.sort} onChange={(e) => setC({ ...c, sort: Number(e.target.value) || 0 })} /></Label>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-[12px] font-extrabold tracking-[0.12em] text-muted">FOTO EN EL INICIO</span>
+        <ImageField aspect="aspect-[3/4]" width="max-w-[180px]" value={c.image} onChange={(url) => setC({ ...c, image: url })} hint="Foto vertical. Sale en «Compra por categoría» con el ícono encima. Sin foto se usa la de un producto de la categoría." />
       </div>
 
       <div className="flex flex-col gap-2">

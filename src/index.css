@@ -107,3 +107,8 @@
   border: 1px solid transparent;
   background-clip: padding-box;
 }
+
+/* íconos de línea con el mismo grosor sin importar el tamaño */
+.icon-line * {
+  vector-effect: non-scaling-stroke;
+}

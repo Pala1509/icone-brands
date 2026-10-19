@@ -9,7 +9,8 @@ import { ProductImage } from './ProductArt'
 
 const TAG_LABEL: Record<string, string> = { nuevo: 'NUEVO', top: 'TOP', ultimos: 'ÚLTIMOS', oferta: 'OFERTA' }
 
-export function ProductCard({ product, category, badge }: { product: Product; category?: Category; badge?: string }) {
+/** compact: tarjeta de vitrina (inicio) sin botón de carrito */
+export function ProductCard({ product, category, badge, compact = false }: { product: Product; category?: Category; badge?: string; compact?: boolean }) {
   const add = useCart((s) => s.add)
   const [picking, setPicking] = useState(false)
   const colors = colorsOf(product)
@@ -23,7 +24,7 @@ export function ProductCard({ product, category, badge }: { product: Product; ca
     <div className="group flex flex-col gap-2.5 text-ink transition hover:-translate-y-1">
       <Link
         to={`/producto/${product.slug}`}
-        className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-gradient-to-b from-paper-2 to-paper-3 text-[#6a6a70]"
+        className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden text-[#6a6a70] ${compact ? 'bg-[#efefed]' : 'bg-gradient-to-b from-paper-2 to-paper-3'}`}
       >
         <ProductImage src={product.images[0]} kind={category?.kind ?? 'tee'} alt={product.name} artClass={category?.kind === 'shoe' || category?.kind === 'set' ? 'w-3/4' : 'w-1/2'} />
         {tag && (
@@ -36,7 +37,7 @@ export function ProductCard({ product, category, badge }: { product: Product; ca
       </Link>
       <div className="flex flex-col gap-1 px-0.5">
         {sub && <span className="text-[11px] font-extrabold tracking-[0.12em] text-[#5a5a60] uppercase">{sub.name}</span>}
-        <Link to={`/producto/${product.slug}`} className="text-[15px] font-extrabold uppercase hover:text-[#3a3a42]">{product.name}</Link>
+        <Link to={`/producto/${product.slug}`} className={`${compact ? 'text-[13px]' : 'text-[15px]'} font-extrabold uppercase hover:text-[#3a3a42]`}>{product.name}</Link>
         <span className="flex items-baseline gap-2">
           <span className="text-[15px] font-extrabold">{money(product.price)}</span>
           {product.compare_at_price && <span className="text-[13px] text-[#6a6a70] line-through">{money(product.compare_at_price)}</span>}
@@ -50,7 +51,7 @@ export function ProductCard({ product, category, badge }: { product: Product; ca
         )}
       </div>
 
-      {picking ? (
+      {compact ? null : picking ? (
         <div className="flex flex-col gap-2 border-2 border-ink bg-white p-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold tracking-[0.12em]">ELIGE TALLA</span>

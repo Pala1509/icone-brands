@@ -17,6 +17,8 @@ export interface Category {
   kind: ProductKind
   sort: number
   size_type: 'shoe' | 'apparel' | 'one'
+  /** Foto de la tarjeta en el inicio (opcional) */
+  image?: string | null
   subcategories: Subcategory[]
 }
 
@@ -166,6 +168,12 @@ export interface StoreSettings {
   pickup_hours: string
   deposit_pct: number
   returns_policy: string
+  /** Portada del inicio */
+  hero_image: string | null
+  hero_kicker: string
+  /** Dos líneas separadas por |; la segunda sale cromada */
+  hero_title: string
+  hero_subtitle: string
 }
 
 /** What the browser sends to create-order. Prices are recomputed server-side. */
