@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { ProductCard } from '@/components/ProductCard'
+import { ShopHero } from '@/components/ShopHero'
 import { colorsOf, useCatalog } from '@/store/catalog'
 import type { Product } from '@/lib/types'
 
 const FILTER_TITLES: Record<string, string> = { nuevo: 'Lo nuevo', 'mas-vendido': 'Más vendido', ofertas: 'Ofertas' }
 
 export default function Shop() {
-  const { categories = [], products = [], collections = [] } = useCatalog()
+  const { categories = [], products = [], collections = [], settings } = useCatalog()
   const { categoria, sub, slug: collectionSlug } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -84,10 +85,19 @@ export default function Shop() {
   if (min || max) chips.push(['precio', 'Precio', () => { const n = new URLSearchParams(params); n.delete('min'); n.delete('max'); setParams(n, { replace: true }) }])
   if (q) chips.push(['q', `“${q}”`, () => setParam('q', '')])
 
-  const chipBtn = (on: boolean, light = false) =>
-    light
-      ? `h-11 px-4 text-[13px] font-extrabold tracking-[0.08em] uppercase border-2 border-silver ${on ? 'bg-silver text-ink' : 'text-silver hover:bg-white/10'}`
-      : `border-2 border-ink text-[13px] font-extrabold ${on ? 'bg-ink text-silver' : 'text-ink hover:bg-ink/5'}`
+  const chipBtn = (on: boolean) => `border-2 border-ink text-[13px] font-extrabold ${on ? 'bg-ink text-silver' : 'text-ink hover:bg-ink/5'}`
+  // botones de categoría sobre el video: finos, tipo píldora con vidrio
+  const pill = (on: boolean) =>
+    `flex h-9 shrink-0 items-center rounded-full border px-4 text-[11px] font-bold tracking-[0.14em] uppercase backdrop-blur-md transition ${
+      on ? 'border-white bg-white text-ink' : 'border-white/25 bg-black/25 text-white/80 hover:border-white/70 hover:text-white'
+    }`
+
+  // fondo del encabezado: video o foto de la categoría / colección / tienda
+  const media = collection
+    ? { key: `col-${collection.id}`, video: null, image: collection.cover_image ?? settings?.hero_image }
+    : category
+      ? { key: `cat-${category.id}`, video: category.video, image: category.image ?? settings?.hero_image }
+      : { key: 'todo', video: settings?.shop_video, image: settings?.hero_image }
 
   const Filters = (
     <div className="flex flex-col gap-7">
@@ -166,26 +176,26 @@ export default function Shop() {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <section className="bg-[radial-gradient(ellipse_at_75%_0%,#34343a_0%,#121214_60%)] text-[#f4f4f6]">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-4 px-4 pb-7 pt-8 sm:px-6">
-          <nav aria-label="Ruta" className="text-[13px] text-[#a3a3aa]">
-            <Link to="/" className="text-[#a3a3aa]">Inicio</Link> / {collection ? <Link to="/colecciones" className="text-[#a3a3aa]">Colecciones</Link> : <Link to="/tienda" className="text-[#a3a3aa]">Tienda</Link>}
-            {category && subcategory && <> / <Link to={`/tienda/${category.slug}`} className="text-[#a3a3aa]">{category.name}</Link></>} / {title}
+      <ShopHero mediaKey={media.key} video={media.video} image={media.image}>
+        <div className="mx-auto flex min-h-[380px] max-w-[1320px] flex-col justify-end gap-4 px-4 pb-8 pt-10 sm:min-h-[440px] sm:px-6 lg:min-h-[480px]">
+          <nav aria-label="Ruta" className="text-[12px] tracking-[0.04em] text-white/70">
+            <Link to="/" className="hover:text-white">Inicio</Link> / {collection ? <Link to="/colecciones" className="hover:text-white">Colecciones</Link> : <Link to="/tienda" className="hover:text-white">Tienda</Link>}
+            {category && subcategory && <> / <Link to={`/tienda/${category.slug}`} className="hover:text-white">{category.name}</Link></>} / <span className="text-white">{title}</span>
           </nav>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="m-0 font-display text-[clamp(52px,7vw,96px)] leading-[0.9] uppercase"><span className="text-chrome">{title}</span></h1>
-            <span className="text-[14px] text-[#c4c4ca]">{filtered.length} productos</span>
+            <h1 key={title} className="hero-rise m-0 font-display text-[clamp(52px,7vw,96px)] leading-[0.9] uppercase"><span className="text-chrome">{title}</span></h1>
+            <span className="text-[13px] tracking-[0.06em] text-white/75">{filtered.length} productos</span>
           </div>
           {!collection && (
-            <div role="group" aria-label="Categorías" className="flex flex-wrap gap-2">
-              <Link to={`/tienda${filtro ? `?filtro=${filtro}` : ''}`} className={`flex items-center ${chipBtn(!category, true)}`}>Todo</Link>
+            <nav aria-label="Categorías" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <Link to={`/tienda${filtro ? `?filtro=${filtro}` : ''}`} aria-current={!category ? 'page' : undefined} className={pill(!category)}>Todo</Link>
               {categories.map((c) => (
-                <Link key={c.id} to={`/tienda/${c.slug}`} className={`flex items-center ${chipBtn(category?.id === c.id, true)}`}>{c.name}</Link>
+                <Link key={c.id} to={`/tienda/${c.slug}`} aria-current={category?.id === c.id ? 'page' : undefined} className={pill(category?.id === c.id)}>{c.name}</Link>
               ))}
-            </div>
+            </nav>
           )}
         </div>
-      </section>
+      </ShopHero>
 
       <div className="mx-auto flex max-w-[1320px] gap-8 px-4 pb-20 pt-8 sm:px-6">
         <aside aria-label="Filtros" className="hidden w-[250px] shrink-0 lg:block">{Filters}</aside>

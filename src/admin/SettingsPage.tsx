@@ -4,7 +4,7 @@ import { adminGrantAdmin, adminListAdmins, adminRevokeAdmin, adminSaveSettings }
 import { Spinner } from '@/components/ui'
 import type { StoreSettings } from '@/lib/types'
 import { useAdminCatalog } from './adminStore'
-import { ErrorNote, GhostBtn, ImageField, Label, PageHead, PrimaryBtn, aInput } from './ui'
+import { ErrorNote, GhostBtn, ImageField, Label, PageHead, PrimaryBtn, VideoField, aInput } from './ui'
 
 export default function SettingsPage() {
   const { data: cat, load } = useAdminCatalog()
@@ -63,6 +63,12 @@ export default function SettingsPage() {
         <Label text="Texto pequeño de arriba"><input className={aInput} value={s.hero_kicker} onChange={(e) => set('hero_kicker', e.target.value)} placeholder="Nueva colección" /></Label>
         <Label text="Título (separa las 2 líneas con |, la segunda sale cromada)"><input className={aInput} value={s.hero_title} onChange={(e) => set('hero_title', e.target.value)} placeholder="Hecho diferente.|Hecho para brillar." /></Label>
         <Label text="Texto debajo del título" className="sm:col-span-2"><textarea rows={2} className={`${aInput} h-auto py-2`} value={s.hero_subtitle} onChange={(e) => set('hero_subtitle', e.target.value)} /></Label>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="m-0 text-[16px] font-extrabold uppercase">Video de la tienda («Todo»)</h2>
+        <p className="m-0 text-[13px] text-muted">Sale en /tienda cuando no hay categoría elegida. El video de cada categoría se sube en <strong className="text-silver">Categorías</strong>.</p>
+        <VideoField value={s.shop_video} onChange={(url) => set('shop_video', url)} hint="Video horizontal de 6 a 15 segundos, sin audio, MP4, máximo 25 MB. Se repite en bucle detrás del título. Sin video se muestra la foto de la portada." />
       </section>
 
       <section className="flex flex-col gap-3">

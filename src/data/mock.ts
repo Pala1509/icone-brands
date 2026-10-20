@@ -178,4 +178,5 @@ export const settings: StoreSettings = {
   hero_kicker: 'Nueva colección',
   hero_title: 'Hecho diferente.|Hecho para brillar.',
   hero_subtitle: 'Ropa y zapatillas premium en textil turco y peruano. Agenda tu entrega y paga seguro.',
+  shop_video: null,
 }

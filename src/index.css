@@ -148,3 +148,18 @@
     animation: chrome-sweep 7s ease-in-out 1.4s infinite;
   }
 }
+
+/* fondo de la tienda: fundido al cambiar de categoría */
+@keyframes media-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.shop-media-in {
+  animation: media-in 0.7s ease-out both;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

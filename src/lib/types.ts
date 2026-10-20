@@ -19,6 +19,8 @@ export interface Category {
   size_type: 'shoe' | 'apparel' | 'one'
   /** Foto de la tarjeta en el inicio (opcional) */
   image?: string | null
+  /** Video de fondo en el encabezado de la tienda (opcional) */
+  video?: string | null
   subcategories: Subcategory[]
 }
 
@@ -174,6 +176,8 @@ export interface StoreSettings {
   /** Dos líneas separadas por |; la segunda sale cromada */
   hero_title: string
   hero_subtitle: string
+  /** Video del encabezado de la tienda cuando no hay categoría elegida */
+  shop_video: string | null
 }
 
 /** What the browser sends to create-order. Prices are recomputed server-side. */
