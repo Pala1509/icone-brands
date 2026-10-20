@@ -112,3 +112,39 @@
 .icon-line * {
   vector-effect: non-scaling-stroke;
 }
+
+/* ---------- portada: movimiento suave ---------- */
+@keyframes hero-drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.2%, -0.6%, 0); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes chrome-sweep {
+  0%, 62% { background-position: 160% 0, 0 0; }
+  100% { background-position: -60% 0, 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-drift {
+    animation: hero-drift 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .hero-rise {
+    opacity: 0;
+    animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  /* un destello que cruza la línea cromada cada tantos segundos */
+  .chrome-shine {
+    background:
+      linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%),
+      linear-gradient(180deg, #ffffff 0%, #e2e2e6 38%, #8e8e96 52%, #d6d6db 64%, #ffffff 100%);
+    background-size: 220% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: chrome-sweep 7s ease-in-out 1.4s infinite;
+  }
+}

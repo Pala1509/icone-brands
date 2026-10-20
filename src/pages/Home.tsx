@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Headset, Mail, RefreshCw, ShieldCheck, Truck } from 'lucide-react'
 import { Btn } from '@/components/ui'
 import { ProductArt } from '@/components/ProductArt'
 import { ProductCard } from '@/components/ProductCard'
+import { HeroParticles } from '@/components/HeroParticles'
 import { useCatalog } from '@/store/catalog'
 import { subscribe } from '@/lib/api'
 import type { Category, Product } from '@/lib/types'
@@ -27,7 +28,7 @@ export default function Home() {
       <section className="relative isolate flex min-h-[860px] items-end overflow-hidden sm:min-h-[640px] lg:items-center bg-ink lg:min-h-[min(88vh,820px)]">
         {settings?.hero_image ? (
           <>
-            <img src={settings.hero_image} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[74%_center]" />
+            <img src={settings.hero_image} alt="" className="hero-drift absolute inset-0 -z-20 h-full w-full object-cover object-[74%_center]" />
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/80 to-black/25 lg:bg-gradient-to-r lg:from-black lg:via-black/70 lg:to-black/10" />
           </>
         ) : (
@@ -45,15 +46,17 @@ export default function Home() {
           </div>
         )}
 
+        <HeroParticles className="-z-[5]" />
+
         <div className="mx-auto w-full max-w-[1320px] px-4 pb-16 pt-[150px] sm:px-6">
           <div className="flex max-w-[620px] flex-col gap-5">
-            <span className="text-chrome text-[13px] font-extrabold tracking-[0.2em] uppercase">{settings?.hero_kicker}</span>
-            <h1 className="m-0 font-display text-[clamp(52px,7.4vw,108px)] leading-[0.92] uppercase text-[#f4f4f6]">
+            <span className="hero-rise text-chrome text-[13px] font-extrabold tracking-[0.2em] uppercase" style={{ '--d': '100ms' } as CSSProperties}>{settings?.hero_kicker}</span>
+            <h1 className="hero-rise m-0 font-display text-[clamp(52px,7.4vw,108px)] leading-[0.92] uppercase text-[#f4f4f6]" style={{ '--d': '220ms' } as CSSProperties}>
               {line1}
-              {line2 && (<><br /><span className="text-chrome">{line2}</span></>)}
+              {line2 && (<><br /><span className="text-chrome chrome-shine">{line2}</span></>)}
             </h1>
-            <p className="m-0 max-w-[440px] text-[17px] leading-relaxed text-[#d4d4d9]">{settings?.hero_subtitle}</p>
-            <div className="mt-2 flex flex-wrap gap-3">
+            <p className="hero-rise m-0 max-w-[440px] text-[17px] leading-relaxed text-[#d4d4d9]" style={{ '--d': '380ms' } as CSSProperties}>{settings?.hero_subtitle}</p>
+            <div className="hero-rise mt-2 flex flex-wrap gap-3" style={{ '--d': '520ms' } as CSSProperties}>
               <Btn to="/tienda" arrow>Comprar ahora</Btn>
               <Btn to="/colecciones" variant="outline">Ver colecciones</Btn>
             </div>
