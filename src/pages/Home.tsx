@@ -119,7 +119,7 @@ export default function Home() {
             title={<>Combina y<br />paga menos.</>}
             cta="Armar combo"
             to="/combo"
-            art={<ProductArt kind="set" className="w-full text-[#cfcfd4]" strokeWidth={0.5} />}
+            image="/banner-combo.webp"
           />
           <Banner
             kicker="Drop limitado"
@@ -157,16 +157,22 @@ function CategoryTile({ cat, photo }: { cat: Category; photo?: string | null }) 
   )
 }
 
-function Banner({ dark, kicker, title, cta, to, art }: { dark?: boolean; kicker: string; title: ReactNode; cta: string; to: string; art: ReactNode }) {
+/** image: foto de fondo (el texto va sobre la parte izquierda); si no hay, se usa `art` a la derecha */
+function Banner({ dark, kicker, title, cta, to, art, image }: { dark?: boolean; kicker: string; title: ReactNode; cta: string; to: string; art?: ReactNode; image?: string }) {
   return (
-    <div className={`relative flex min-h-[220px] items-center overflow-hidden p-7 sm:p-9 ${dark ? 'bg-ink text-silver' : 'bg-[#e9e9e6] text-ink'}`}>
-      {dark && <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,#2e2e34_0%,transparent_60%)]" />}
+    <div className={`group relative flex min-h-[220px] items-center overflow-hidden p-7 sm:p-9 ${dark ? 'bg-ink text-silver' : 'bg-[#e9e9e6] text-ink'}`}>
+      {image ? (
+        <>
+          <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[78%_center] transition duration-700 group-hover:scale-[1.04]" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent max-sm:via-black/65" />
+        </>
+      ) : dark && <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,#2e2e34_0%,transparent_60%)]" />}
       <div className="relative z-10 flex max-w-[62%] flex-col gap-3 max-sm:max-w-full">
         <span className={`text-[11px] font-extrabold tracking-[0.16em] uppercase ${dark ? 'text-[#a9a9b0]' : 'text-[#5a5a60]'}`}>{kicker}</span>
         <h3 className="m-0 font-display text-[clamp(26px,3vw,36px)] leading-[1] uppercase">{title}</h3>
         <Btn to={to} variant={dark ? 'chrome' : 'outline-dark'} className="mt-2 h-11 self-start px-5 text-[12px]">{cta}</Btn>
       </div>
-      <div aria-hidden className="absolute inset-y-4 right-4 flex w-[42%] items-center justify-center max-sm:-right-6 max-sm:w-[46%] max-sm:opacity-20">{art}</div>
+      {!image && art && <div aria-hidden className="absolute inset-y-4 right-4 flex w-[42%] items-center justify-center max-sm:-right-6 max-sm:w-[46%] max-sm:opacity-20">{art}</div>}
     </div>
   )
 }
