@@ -5,6 +5,7 @@ import { Btn } from '@/components/ui'
 import { ProductArt } from '@/components/ProductArt'
 import { ProductCard } from '@/components/ProductCard'
 import { HeroParticles } from '@/components/HeroParticles'
+import { CategoryIcon } from '@/components/CategoryIcon'
 import { useCatalog } from '@/store/catalog'
 import { subscribe } from '@/lib/api'
 import type { Category, Product } from '@/lib/types'
@@ -150,7 +151,7 @@ function CategoryTile({ cat, photo }: { cat: Category; photo?: string | null }) 
         </div>
       )}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 via-55% to-black/5" />
-      <ProductArt kind={cat.kind} className="icon-line mb-3 h-11 w-auto max-w-[64px] text-white transition group-hover:-translate-y-1" strokeWidth={1.6} />
+      <CategoryIcon kind={cat.kind} className="mb-3 h-12 w-12 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.6)] transition group-hover:-translate-y-1" strokeWidth={1.3} />
       <span className="font-display text-[22px] uppercase leading-none tracking-[0.03em] text-white sm:text-[24px]">{cat.name}</span>
       <span className="mt-2 border-b border-white/70 pb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-white/90 group-hover:border-white">VER TODO</span>
     </Link>
